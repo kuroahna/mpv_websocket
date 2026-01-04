@@ -31,7 +31,7 @@ local function find_mpv_socket(config_file_path)
 
   local mpv_socket
   for line in file:lines() do
-    mpv_socket = line:match("^input%-ipc%-server%s*=%s*(%g+)%s*")
+    mpv_socket = line:match("^%s*input%-ipc%-server%s*=%s*([^#]+)")
     if mpv_socket then
       break
     end
