@@ -23,32 +23,9 @@ if err then
   error("failed to open mpv_websocket")
 end
 
-local function find_mpv_socket(config_file_path)
-  local file = io.open(config_file_path, "r")
-  if file == nil then
-    error("failed to read mpv config file `" .. config_file_path .. "`")
-  end
-
-  local mpv_socket
-  for line in file:lines() do
-    mpv_socket = line:match("^input%-ipc%-server%s*=%s*(%g+)%s*")
-    if mpv_socket then
-      break
-    end
-  end
-
-  file:close()
-
-  if not mpv_socket then
-    error("input-ipc-server option does not exist in `" .. config_file_path .. "`")
-  end
-
-  return mpv_socket
-end
-
-local mpv_socket = find_mpv_socket(config_file_path)
+local mpv_socket = mp.get_property_native("input-ipc-server")
 if platform == "windows" then
-  mpv_socket = "\\\\.\\pipe" .. mpv_socket:gsub("/", "\\")
+  mpv_socket = "\\\\.\\pipe\\" .. mpv_socket:gsub("/", "\\")
 end
 
 local function start_websocket()
